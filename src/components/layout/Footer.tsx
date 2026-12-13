@@ -32,7 +32,7 @@ export function Footer() {
 
   const displayCategories = dbCategories.slice(0, 6);
   return (
-    <footer className="relative bg-white/60 backdrop-blur-md border-t border-slate-200/80 text-secondary-foreground overflow-hidden z-10">
+    <footer className="relative bg-gradient-to-br from-blue-50/80 via-white to-orange-50/80 backdrop-blur-md border-t border-slate-200/80 text-secondary-foreground overflow-hidden z-10">
       {/* Brand accent line */}
       <div className="h-[2px] w-full bg-gradient-to-r from-slate-900 via-b2b-gst to-primary" />
 

@@ -60,9 +60,9 @@ export function Header() {
   }, [debouncedSearchQuery, navigate, location.pathname]);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs relative">
+    <header className="sticky top-0 z-50 bg-gradient-to-br from-slate-900 via-[#0f172a] to-[#1e1b4b] border-b border-black/20 shadow-md relative">
       {/* Brand accent line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-slate-900 via-b2b-gst to-primary" />
+      <div className="h-[2px] w-full bg-gradient-to-r from-primary via-b2b-gst to-primary" />
     {/* Top bar */}
     {/* <div className="bg-secondary text-secondary-foreground">
       <div className="b2b-container py-1.5 flex items-center justify-between text-xs sm:text-sm">
@@ -92,7 +92,7 @@ export function Header() {
         {/* Mobile menu */}
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="lg:hidden">
+            <Button variant="ghost" size="icon" className="lg:hidden text-white hover:bg-white/10 hover:text-white">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
@@ -137,7 +137,7 @@ export function Header() {
         {/* Logo */}
         <Link to="/" className="flex-shrink-0">
           <h1>
-            <Logo size="md" />
+            <Logo size="md" variant="light" />
           </h1>
         </Link>
 
@@ -213,7 +213,7 @@ export function Header() {
           </div>
         ) : (
           <div className="hidden md:flex items-center justify-center flex-1 mx-4 transition-all duration-300">
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-50/80 border border-slate-200/80 shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-white/95 border border-white/20 shadow-md">
               {/* Category dropdown at initial state */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -282,12 +282,12 @@ export function Header() {
         {/* Header Right Actions */}
         <div className="flex items-center gap-2 sm:gap-4 ml-auto">
           {/* Mobile search toggle */}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+          <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10 hover:text-white" onClick={() => setIsSearchOpen(!isSearchOpen)}>
             {isSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </Button>
 
           {user && (
-            <Button variant="ghost" size="icon" asChild title="Messages">
+            <Button variant="ghost" size="icon" asChild title="Messages" className="text-white hover:bg-white/10 hover:text-white">
               <Link to={user.role === 'vendor' ? '/vendor/messages' : '/buyer/messages'}>
                 <MessageSquare className="h-5 w-5" />
               </Link>
@@ -296,7 +296,7 @@ export function Header() {
 
           {!user ? (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" asChild className="font-semibold text-xs text-slate-700 hover:text-primary">
+              <Button variant="ghost" size="sm" asChild className="font-semibold text-xs text-white/90 hover:text-white hover:bg-white/10">
                 <Link to="/login">Sign in</Link>
               </Button>
               <DropdownMenu>
@@ -337,7 +337,7 @@ export function Header() {
             <div className="flex items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-primary">
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white">
                     <User className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -377,7 +377,7 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button size="sm" asChild className="hidden sm:flex rounded-full font-bold text-xs px-4 h-8 bg-slate-900 hover:bg-slate-800 text-white shadow-sm">
+              <Button size="sm" asChild className="hidden sm:flex rounded-full font-bold text-xs px-4 h-8 bg-white hover:bg-slate-100 text-slate-900 shadow-sm">
                 <Link to={user.role === 'admin' ? '/admin' : user.role === 'vendor' ? '/vendor/dashboard' : '/buyer/dashboard'}>
                   Dashboard
                 </Link>

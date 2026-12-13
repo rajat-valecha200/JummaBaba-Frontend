@@ -4,12 +4,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api, apiFetch } from '@/lib/api';
 import {
   Search,
-  Users,
-  Package,
   ChevronRight,
   ChevronLeft,
   ShieldCheck,
-  Zap,
   Globe,
   ChevronDown,
   Factory,
@@ -22,7 +19,9 @@ import {
   TrendingUp,
   Wrench,
   Truck,
-  CheckCircle2
+  CheckCircle2,
+  Package,
+  FileText
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -198,24 +197,38 @@ export default function HomePage() {
   const displayTopSuppliers = dbTopSuppliers;
 
   return (
-    <div className="min-h-screen bg-slate-50/30 text-slate-900 relative">
-      {/* Universal Fixed B2B Brand Background Scene across entire page */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Universal Radiant Scene Image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-65 mix-blend-multiply pointer-events-none"
-          style={{ backgroundImage: "url('/assets/b2b_landing_bg_scene.jpg')" }}
-        />
-        {/* Engineering dot matrix texture fixed across the entire viewport */}
-        <div className="absolute inset-0 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:28px_28px] opacity-25 pointer-events-none" />
+    <div className="min-h-screen bg-white text-slate-900 relative">
+      {/* Page-wide backdrop — a smooth, large-scale blurred mesh gradient in the brand's own
+          colours (the blue from "...Baba" + the orange from ".com"), no shapes/dots/lines —
+          plus a faint grain so it doesn't look like a flat CSS gradient. `absolute` (not
+          `fixed`) on this `relative`-parent root so it stretches the actual content height. */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden bg-white">
+        {/* Front-loaded: the first screen a visitor actually sees (before any scrolling) is only
+            ~900–1000px of what can be a 2800px+ tall page, so colour positioned by page-% alone
+            got diluted to almost nothing up top. These first few blobs are sized/placed against
+            an assumed ~1000px "first screen" instead, so the hero is clearly coloured on load;
+            the rest still flow down the remaining length by %. */}
+        <div className="absolute top-[-120px] -left-[10%] w-[65%] h-[520px] bg-[#5383C6] opacity-[0.45] rounded-full blur-[140px]" />
+        <div className="absolute top-[-60px] -right-[10%] w-[55%] h-[480px] bg-[#1e1b4b] opacity-[0.35] rounded-full blur-[140px]" />
+        <div className="absolute top-[260px] left-[30%] w-[50%] h-[460px] bg-primary opacity-[0.3] rounded-full blur-[140px]" />
 
-        {/* Ambient radiant corner glows */}
-        <div className="absolute -top-32 -left-32 w-[700px] h-[700px] bg-gradient-to-br from-blue-600/15 via-cyan-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-[700px] h-[700px] bg-gradient-to-bl from-orange-500/15 via-amber-400/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-[38%] -left-[10%] w-[55%] h-[30%] bg-primary opacity-[0.22] rounded-full blur-[150px]" />
+        <div className="absolute top-[58%] -right-[10%] w-[60%] h-[34%] bg-primary opacity-[0.26] rounded-full blur-[150px]" />
+        <div className="absolute top-[78%] left-[5%] w-[55%] h-[32%] bg-[#5383C6] opacity-[0.2] rounded-full blur-[150px]" />
+        <div className="absolute top-[94%] -right-[8%] w-[50%] h-[26%] bg-[#1e1b4b] opacity-[0.18] rounded-full blur-[150px]" />
+
+        {/* Grain — an SVG noise filter, not a repeating shape, so it reads as texture not pattern */}
+        <svg className="absolute inset-0 w-full h-full opacity-[0.05] mix-blend-overlay">
+          <filter id="homeGrain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#homeGrain)" />
+        </svg>
       </div>
 
-      {/* Hero search section */}
-      <section className="relative overflow-hidden pt-12 pb-14 border-b border-slate-200/50 z-10">
+      {/* Hero — same search-first layout as before (tabs + pill search) */}
+      <section className="relative overflow-hidden pt-12 pb-14 border-b border-slate-200/60 z-10">
+
         <div className="b2b-container max-w-4xl relative z-10">
           {/* Centered Tab Selector */}
           <div className="flex items-center justify-center gap-8 mb-4 text-sm sm:text-base font-bold">
@@ -257,7 +270,7 @@ export default function HomePage() {
                 }
               }
             }}
-            className="relative flex items-center bg-white/95 backdrop-blur-md rounded-full border-2 border-primary shadow-lg hover:shadow-xl transition-shadow p-1.5 pl-6"
+            className="relative flex items-center bg-white rounded-full border-2 border-primary shadow-lg hover:shadow-xl transition-shadow p-1.5 pl-6"
           >
             <Input
               placeholder={searchTab === 'manufacturers' ? "Search verified manufacturers and factories..." : "What are you looking for today? e.g. solar panels, pumps, valves..."}
@@ -282,7 +295,7 @@ export default function HomePage() {
                 key={tag}
                 type="button"
                 onClick={() => navigate(`/products?q=${encodeURIComponent(tag)}`)}
-                className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/80 hover:bg-white text-zinc-700 border border-slate-200/60 shadow-2xs transition-colors"
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-white hover:bg-slate-50 text-zinc-700 border border-slate-200 shadow-2xs transition-colors"
               >
                 {tag}
               </button>
@@ -292,7 +305,7 @@ export default function HomePage() {
       </section>
 
       {/* Welcome bar */}
-      <section className="bg-white/80 backdrop-blur-md border-b border-slate-200/60 py-4 relative z-10">
+      <section className="bg-white/25 border-b border-slate-200/50 py-4 relative z-10">
         <div className="b2b-container flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <h2 className="text-lg md:text-xl font-bold tracking-tight">
             Welcome to <span className="font-extrabold text-black">Jumma</span><span className="font-extrabold text-b2b-gst">Baba</span><span className="font-extrabold text-b2b-orange">.com</span>
@@ -422,45 +435,59 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Shelf 5: Discover New Manufacturers Wide Card */}
-            <div className="lg:col-span-3 rounded-2xl bg-gradient-to-br from-emerald-50 via-teal-50/60 to-emerald-100/40 border border-emerald-200/60 p-5 shadow-sm flex flex-col justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full mb-2">
-                  <ShieldCheck className="h-3 w-3" />
-                  Factory Direct
+            {/* Shelf 5: Post Requirement promo — an energetic action tile (vivid gradient +
+                floating category chips + CTA + carousel dots), Alibaba-style, instead of the
+                static "audited capacity" info box that sat here before */}
+            <div className="lg:col-span-3 rounded-2xl bg-gradient-to-br from-orange-500 via-primary to-rose-600 p-5 shadow-sm shadow-orange-900/10 flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute -right-6 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+              <div className="relative">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-white bg-white/20 px-2 py-0.5 rounded-full mb-2">
+                  <Sparkles className="h-3 w-3" />
+                  Direct Sourcing
                 </span>
-                <h3 className="font-extrabold text-base text-slate-900 leading-snug mb-1">
-                  Discover new manufacturers
+                <h3 className="font-extrabold text-base text-white leading-snug mb-1">
+                  Can't find what you need?
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Connect with GST-audited production facilities across India.
+                <p className="text-xs text-white/85 leading-relaxed">
+                  Post your requirement and get quotes from verified suppliers.
                 </p>
               </div>
 
-              <div className="py-4 flex justify-center">
-                <div className="h-20 w-full rounded-xl border border-emerald-200/50 bg-white/70 flex items-center justify-center p-2">
-                  <div className="flex items-center gap-3">
-                    <Factory className="h-7 w-7 text-emerald-700 shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">Audited Capacity</p>
-                      <p className="text-[10px] text-slate-500">100% Verified GST entities</p>
-                    </div>
+              {/* Floating category chips — a quick, code-only stand-in for a product collage */}
+              <div className="py-5 flex items-center justify-center gap-3 relative">
+                {[
+                  { Icon: Package, rotate: '-rotate-6' },
+                  { Icon: Factory, rotate: 'rotate-3' },
+                  { Icon: Wrench, rotate: '-rotate-3' },
+                ].map(({ Icon, rotate }, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      "h-12 w-12 rounded-xl bg-white shadow-lg flex items-center justify-center",
+                      rotate,
+                      i === 1 && "h-14 w-14 -translate-y-1"
+                    )}
+                  >
+                    <Icon className={cn("text-primary", i === 1 ? "h-6 w-6" : "h-5 w-5")} />
                   </div>
-                </div>
+                ))}
               </div>
 
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between pt-1 relative">
                 <Button
                   size="sm"
                   asChild
-                  className="rounded-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs px-5 h-8 shadow-sm"
+                  className="rounded-full bg-white text-primary hover:bg-white/90 font-bold text-xs px-5 h-8 shadow-sm"
                 >
-                  <Link to="/suppliers">View More</Link>
+                  <Link to="/post-requirement">
+                    <FileText className="h-3.5 w-3.5 mr-1.5" />
+                    Post RFQ
+                  </Link>
                 </Button>
                 <div className="flex items-center gap-1">
-                  <span className="h-1.5 w-4 rounded-full bg-emerald-800"></span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+                  <span className="h-1.5 w-4 rounded-full bg-white"></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-white/30"></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-white/30"></span>
                 </div>
               </div>
             </div>
