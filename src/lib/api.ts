@@ -134,7 +134,12 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'API request failed');
+    // Some endpoints (e.g. wallet top-up's CONSENT_REQUIRED) need more than just a message on
+    // the thrown error — attach the full error body so callers can read err.code etc. without
+    // every other call site needing a bespoke fetch just to see its own response body.
+    const err = new Error(data.error || 'API request failed');
+    Object.assign(err, data);
+    throw err;
   }
   return data;
 }
@@ -265,6 +270,12 @@ export const api = {
       apiFetch(`/rfqs/${id}/payment/remaining/initiate`, { method: 'POST' }),
     initiateFullPayment: (id: string) =>
       apiFetch(`/rfqs/${id}/payment/full/initiate`, { method: 'POST' }),
+    payAdvanceWithWallet: (id: string) =>
+      apiFetch(`/rfqs/${id}/payment/advance/pay-with-wallet`, { method: 'POST' }),
+    payRemainingWithWallet: (id: string) =>
+      apiFetch(`/rfqs/${id}/payment/remaining/pay-with-wallet`, { method: 'POST' }),
+    payFullWithWallet: (id: string) =>
+      apiFetch(`/rfqs/${id}/payment/full/pay-with-wallet`, { method: 'POST' }),
     requestAdvanceRelease: (id: string) =>
       apiFetch(`/rfqs/${id}/request-advance-release`, { method: 'POST' }),
     releasePayout: (id: string) =>
@@ -416,6 +427,20 @@ export const api = {
     getVendorPayoutDetails: (vendorId: string) => apiFetch(`/admin/vendors/${vendorId}/payout-details`),
     verifyVendorPayoutDetails: (vendorId: string) =>
       apiFetch(`/admin/vendors/${vendorId}/payout-details/verify`, { method: 'POST' }),
+    listWallets: (search?: string) => apiFetch(`/admin/wallets${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+    getWalletDetail: (userId: string) => apiFetch(`/admin/wallets/${userId}`),
+    creditWallet: (userId: string, amount: number, note?: string) =>
+      apiFetch(`/admin/wallets/${userId}/credit`, { method: 'POST', body: JSON.stringify({ amount, note }) }),
+    debitWallet: (userId: string, amount: number, note?: string) =>
+      apiFetch(`/admin/wallets/${userId}/debit`, { method: 'POST', body: JSON.stringify({ amount, note }) }),
+    listWalletConsents: () => apiFetch('/admin/wallets/consents'),
+  },
+  wallet: {
+    get: () => apiFetch('/wallet/me'),
+    listTransactions: (page = 1, limit = 20) => apiFetch(`/wallet/me/transactions?page=${page}&limit=${limit}`),
+    getConsentInfo: () => apiFetch('/wallet/me/consent-text'),
+    initiateTopUp: (amount: number, consentAccepted = false) =>
+      apiFetch('/wallet/me/topup/initiate', { method: 'POST', body: JSON.stringify({ amount, consentAccepted }) }),
   },
   waitlist: {
     submit: (email: string) => apiFetch('/waitlist', { method: 'POST', body: JSON.stringify({ email }) }),

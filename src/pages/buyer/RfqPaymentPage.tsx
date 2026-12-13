@@ -45,6 +45,17 @@ export default function RfqPaymentPage() {
   // Cashfree checkout state
   const [isLaunchingCheckout, setIsLaunchingCheckout] = useState(false);
 
+  // Buyer Wallet — "Pay with Wallet" alongside the Cashfree button, only shown once admin has
+  // turned wallet_order_payment_enabled on (see AdminSettings' Wallet card).
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [walletPaymentEnabled, setWalletPaymentEnabled] = useState(false);
+  const [isPayingWithWallet, setIsPayingWithWallet] = useState(false);
+
+  useEffect(() => {
+    api.wallet.get().then((w: any) => setWalletBalance(Number(w?.balance || 0))).catch(() => {});
+    api.wallet.getConsentInfo().then((c: any) => setWalletPaymentEnabled(!!c?.orderPaymentEnabled)).catch(() => {});
+  }, []);
+
   const fetchRfqDetails = async (isBackgroundRefresh = false) => {
     if (!rfqId) return;
     try {
@@ -176,6 +187,21 @@ export default function RfqPaymentPage() {
       toast({ title: 'Submission Failed', description: e.message || 'Could not submit payment reference.', variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handlePayWithWallet = async (stage: 'advance' | 'remaining' | 'full') => {
+    try {
+      setIsPayingWithWallet(true);
+      if (stage === 'full') await api.rfqs.payFullWithWallet(rfq.id);
+      else if (stage === 'advance') await api.rfqs.payAdvanceWithWallet(rfq.id);
+      else await api.rfqs.payRemainingWithWallet(rfq.id);
+      toast({ title: 'Paid from wallet', description: 'Payment confirmed from your wallet balance.' });
+      fetchRfqDetails();
+    } catch (e: any) {
+      toast({ title: 'Could not pay with wallet', description: e.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setIsPayingWithWallet(false);
     }
   };
 
@@ -480,6 +506,21 @@ export default function RfqPaymentPage() {
                 {currentStep === 'payment_pending' && (!agreedEscrow || !agreedDetails) && (
                   <p className="text-[11px] text-amber-600 font-semibold text-center">Accept both terms on the left to continue.</p>
                 )}
+                {walletPaymentEnabled && (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => handlePayWithWallet('full')}
+                      disabled={isPayingWithWallet || walletBalance < finalTotal || (currentStep === 'payment_pending' && (!agreedEscrow || !agreedDetails))}
+                      className="w-full font-bold text-xs h-10 rounded-xl border-indigo-500/30 text-indigo-600"
+                    >
+                      {isPayingWithWallet ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : `Pay with Wallet (${formatPrice(walletBalance)} available)`}
+                    </Button>
+                    {walletBalance < finalTotal && (
+                      <p className="text-[11px] text-muted-foreground text-center">Not enough wallet balance — add money or use Cashfree.</p>
+                    )}
+                  </>
+                )}
               </CardContent>
             </Card>
           )}
@@ -518,6 +559,21 @@ export default function RfqPaymentPage() {
                 {currentStep === 'payment_pending' && (!agreedEscrow || !agreedDetails) && (
                   <p className="text-[11px] text-amber-600 font-semibold text-center">Accept both terms on the left to continue.</p>
                 )}
+                {walletPaymentEnabled && advanceAmount != null && (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => handlePayWithWallet('advance')}
+                      disabled={isPayingWithWallet || walletBalance < advanceAmount || (currentStep === 'payment_pending' && (!agreedEscrow || !agreedDetails))}
+                      className="w-full font-bold text-xs h-10 rounded-xl border-indigo-500/30 text-indigo-600"
+                    >
+                      {isPayingWithWallet ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : `Pay with Wallet (${formatPrice(walletBalance)} available)`}
+                    </Button>
+                    {walletBalance < advanceAmount && (
+                      <p className="text-[11px] text-muted-foreground text-center">Not enough wallet balance — add money or use Cashfree.</p>
+                    )}
+                  </>
+                )}
 
                 <button
                   type="button"
@@ -549,6 +605,16 @@ export default function RfqPaymentPage() {
                 >
                   {isLaunchingCheckout ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : 'Pay Remaining via Cashfree'}
                 </Button>
+                {walletPaymentEnabled && (
+                  <Button
+                    variant="outline"
+                    onClick={() => handlePayWithWallet('remaining')}
+                    disabled={isPayingWithWallet}
+                    className="w-full font-bold text-xs h-10 rounded-xl border-indigo-500/30 text-indigo-600"
+                  >
+                    {isPayingWithWallet ? <Loader2 className="h-4 w-4 animate-spin mx-auto" /> : `Pay with Wallet (${formatPrice(walletBalance)} available)`}
+                  </Button>
+                )}
               </CardContent>
             </Card>
           )}

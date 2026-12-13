@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { 
   Settings, 
@@ -73,7 +74,14 @@ export default function AdminSettings() {
     // Only applies when a buyer accepts a quote directly in chat ("Accept Quote") — that path
     // has no admin step at all, so there's nowhere to show the Full/Advance+Remaining toggle
     // the way adminSendPaymentRequest's own dialog does. This is the fallback for that case.
-    default_payment_mode: 'full' as 'full' | 'advance_remaining'
+    default_payment_mode: 'full' as 'full' | 'advance_remaining',
+    // Buyer Wallet (Add Money) — both master switches default off until confirmed with the CA;
+    // threshold/text/cap are all editable here with no redeploy needed.
+    wallet_buyer_topups_enabled: false,
+    wallet_order_payment_enabled: false,
+    wallet_topup_consent_threshold: 5000,
+    wallet_deposit_consent_text: '',
+    wallet_max_balance_cap: null as number | null
   });
 
   useEffect(() => {
@@ -603,6 +611,93 @@ export default function AdminSettings() {
                   <p className="text-[10px] text-muted-foreground font-medium">
                     The seller is never paid out early either way — this only decides how much the buyer pays upfront.
                   </p>
+                </CardContent>
+              </Card>
+
+              {/* Buyer Wallet (Add Money) — both switches default off until confirmed with the CA
+                  which RBI PPI classification applies; everything here is editable with no
+                  redeploy, including the deposit-consent threshold/text and the balance cap. */}
+              <Card className="border-none shadow-2xl bg-white/50 backdrop-blur-xl overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-emerald-500 to-teal-700" />
+                <CardHeader className="border-b bg-muted/20 pb-4">
+                  <div className="flex items-center gap-2">
+                    <Wallet className="h-5 w-5 text-emerald-600" />
+                    <div>
+                      <CardTitle className="text-lg font-black uppercase tracking-wider">Buyer Wallet</CardTitle>
+                      <CardDescription>Let buyers add money and pay for orders from their balance. Keep both switches off until the CA confirms the regulatory model.</CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-6 space-y-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold">Allow buyers to add money</p>
+                      <p className="text-[10px] text-muted-foreground">Enables the Add Money flow on the buyer's wallet page.</p>
+                    </div>
+                    <Switch
+                      checked={globalConfig.wallet_buyer_topups_enabled}
+                      onCheckedChange={(checked) => setGlobalConfig({ ...globalConfig, wallet_buyer_topups_enabled: checked })}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold">Allow paying for orders with wallet balance</p>
+                      <p className="text-[10px] text-muted-foreground">Enables the "Pay with Wallet" button on the order payment page.</p>
+                    </div>
+                    <Switch
+                      checked={globalConfig.wallet_order_payment_enabled}
+                      onCheckedChange={(checked) => setGlobalConfig({ ...globalConfig, wallet_order_payment_enabled: checked })}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-70">Consent Required Above</Label>
+                      <div className="flex items-center gap-3">
+                        <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 border-emerald-500/20">₹</Badge>
+                        <Input
+                          type="number"
+                          min="0"
+                          className="font-bold"
+                          value={globalConfig.wallet_topup_consent_threshold}
+                          onChange={(e) => setGlobalConfig({ ...globalConfig, wallet_topup_consent_threshold: parseFloat(e.target.value) || 0 })}
+                        />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-medium">
+                        Deposits at or above this amount require the buyer to tick the consent text below before paying.
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest opacity-70">Max Wallet Balance Cap</Label>
+                      <div className="flex items-center gap-3">
+                        <Badge className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 border-emerald-500/20">₹</Badge>
+                        <Input
+                          type="number"
+                          min="0"
+                          placeholder="No cap"
+                          className="font-bold"
+                          value={globalConfig.wallet_max_balance_cap ?? ''}
+                          onChange={(e) => setGlobalConfig({ ...globalConfig, wallet_max_balance_cap: e.target.value === '' ? null : parseFloat(e.target.value) || 0 })}
+                        />
+                      </div>
+                      <p className="text-[10px] text-muted-foreground font-medium">
+                        Leave blank for no cap. A deposit that would push a buyer's balance above this is rejected.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest opacity-70">Deposit Consent Text</Label>
+                    <Textarea
+                      rows={3}
+                      value={globalConfig.wallet_deposit_consent_text}
+                      onChange={(e) => setGlobalConfig({ ...globalConfig, wallet_deposit_consent_text: e.target.value })}
+                      className="font-medium text-sm"
+                    />
+                    <p className="text-[10px] text-muted-foreground font-medium">
+                      Shown to the buyer, with a checkbox, before any deposit at or above the threshold above.
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
 

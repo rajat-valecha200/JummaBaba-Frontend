@@ -27,6 +27,7 @@ import SuppliersPage from "./pages/SuppliersPage";
 import BuyerDashboard from "./pages/buyer/BuyerDashboard";
 import BuyerCart from "./pages/buyer/BuyerCart";
 import BuyerOrders from "./pages/buyer/BuyerOrders";
+import BuyerWallet from "./pages/buyer/BuyerWallet";
 import BuyerDirectOrders from "./pages/buyer/BuyerDirectOrders";
 import BuyerRfqs from "./pages/buyer/BuyerRfqs";
 import RfqDetailPage from "./pages/shared/RfqDetailPage";
@@ -59,6 +60,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminVendors from "./pages/admin/AdminVendors";
 import AdminProducts from "./pages/admin/AdminProducts";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminWallets from "./pages/admin/AdminWallets";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminCommissions from "./pages/admin/AdminCommissions";
 import AdminMessages from "./pages/admin/AdminMessages";
@@ -142,6 +144,7 @@ const App = () => (
                   <Route path="/buyer/order-confirmation" element={<OrderConfirmationPage />} />
                   <Route path="/buyer/wishlist" element={<BuyerWishlist />} />
                   <Route path="/buyer/orders" element={<BuyerOrders />} />
+                  <Route path="/buyer/wallet" element={<BuyerWallet />} />
                   <Route path="/buyer/direct-orders" element={<BuyerDirectOrders />} />
                   <Route path="/buyer/rfqs" element={<BuyerRfqs />} />
                   <Route path="/buyer/rfqs/:id" element={<RfqDetailPage role="buyer" />} />
@@ -180,6 +183,7 @@ const App = () => (
                   <Route path="/admin/vendors" element={<AdminVendors />} />
                   <Route path="/admin/products" element={<AdminProducts />} />
                   <Route path="/admin/users" element={<AdminUsers />} />
+                  <Route path="/admin/wallets" element={<AdminWallets />} />
                   <Route path="/admin/analytics" element={<AdminAnalytics />} />
                   <Route path="/admin/commissions" element={<AdminCommissions />} />
                   <Route path="/admin/settings" element={<AdminSettings />} />
